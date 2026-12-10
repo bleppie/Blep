@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
+namespace Blep {
+
 /// <summary>
 /// A Label that shows the average frames-per-second over a sliding window of frame times.
 /// Usage (UXML):  <FpsLabel window-size="120" refresh-interval="0.25" />
@@ -116,4 +118,6 @@ public partial class FpsLabel : Label {
             sum += _samples[i];
         _sum = sum;
     }
+}
+
 }

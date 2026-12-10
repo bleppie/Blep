@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Blep {
+
 /// <summary>Severity filter for <see cref="LogView"/>. Exceptions and asserts count as Error.</summary>
 public enum LogLevel
 {
@@ -218,7 +219,7 @@ public partial class LogView : VisualElement
     }
 
     /// <summary>Removes all displayed messages. They won't reappear if the log level changes.</summary>
-    public void Clear()
+    public new void Clear()
     {
         _clearedBeforeId = LogViewBuffer.LatestId;
         _lastSeenId = _clearedBeforeId;
@@ -342,4 +343,5 @@ public partial class LogView : VisualElement
             content.RemoveAt(0);
     }
 }
-}
+
+} // namespace
