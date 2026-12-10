@@ -1,0 +1,47 @@
+/* Optional default look for LogView. Layout is handled inline in LogView.cs. */
+
+.log-view {
+    /* Theme variables: override these on .log-view or any ancestor. */
+    --log-view-background: rgba(31, 31, 31, 0.92);
+    --log-view-border: rgb(77, 77, 77);
+    --log-view-text: rgb(217, 217, 217);
+    --log-view-warning: rgb(255, 217, 51);
+    --log-view-error: rgb(255, 77, 77);
+
+    background-color: var(--log-view-background);
+}
+
+.log-view__header {
+    padding-left: 6px;
+    padding-right: 2px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--log-view-border);
+}
+
+.log-view__title {
+    color: white;
+    -unity-font-style: bold;
+}
+
+.log-view__close-button {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.log-view__message {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* Declared after the base rule so these win at equal specificity. */
+.log-view__message--log {
+    color: var(--log-view-text);
+}
+
+.log-view__message--warning {
+    color: var(--log-view-warning);
+}
+
+.log-view__message--error {
+    color: var(--log-view-error);
+}
