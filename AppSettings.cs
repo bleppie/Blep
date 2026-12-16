@@ -106,7 +106,10 @@ public partial class AppSettings : ScriptableObject {
         if (string.IsNullOrEmpty(prefsFileName)) {
             prefsFileName = GetType().Name + ".json";
         }
+
+        #if UNITY_EDITOR
         Load(); // Make sure in sync with file
+        #endif
     }
 
     public void OnDestroy() {

@@ -26,15 +26,19 @@ namespace Blep {
         }
 
         private static T _Find() {
-            //  Check all resources
-            // Object.FindObjectOfType doesn't return inactive objects
-            var all = Resources.FindObjectsOfTypeAll(typeof(T))
-                .Cast<Component>()
-                .Where(x => x.gameObject.scene.name != null);
-            var count = all.Count();
-            Debug.Assert(count <= 1, $"More than one {typeof(T)} in scene");
+            // Check scene objects
+            T foundInstance = FindAnyObjectByType<T>(FindObjectsInactive.Include);
 
-            T foundInstance = (T) all.FirstOrDefault();
+            // Check resources
+            if (foundInstance == null) {
+                var all = Resources.FindObjectsOfTypeAll(typeof(T));
+                var count = all.Count();
+                Debug.Assert(count <= 1, $"More than one {typeof(T)} in scene");
+
+                foundInstance = (T) all.FirstOrDefault();
+            }
+
+            // Make a new object
             if (foundInstance == null) {
                 var gameObject = new GameObject();
                 gameObject.name = $"{typeof(T)} (Singleton)";
