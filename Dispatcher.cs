@@ -14,10 +14,15 @@ namespace Blep {
         private List<Action> _backlog = new List<Action>(8);
         private List<Action> _actions = new List<Action>(8);
 
+        // Force an instance of this to exist.
+        // If we don't do this and the first use of an instance is from another
+        // thread (for example calling RunOnMainThread), the gameobject creation
+        // will fail.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void _Create() => Init();
 
         public static void RunAsync(Action action) =>
             ThreadPool.QueueUserWorkItem(o => action());
-
 
         public static void RunOnMainThread(Action action) =>
             instance._RunOnMainThread(action);
@@ -28,7 +33,6 @@ namespace Blep {
                 _queued = true;
             }
         }
-
 
         public static void RunInCoroutine(IEnumerator action) =>
             instance.StartCoroutine(action);

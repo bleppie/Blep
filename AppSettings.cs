@@ -74,12 +74,15 @@ public partial class AppSettings : ScriptableObject {
     // potentially overwriting the modified settings.
     public bool isLoaded { get; private set; }
 
-    // When disabling domain reload, onChanged keeps its old values,
-    // so reset it on play.
+    // When domain-reload is disabled, these private props keep their old
+    // values, so reset them on play.
     [OnEnteringPlayMode]
     static void _ResetFields() {
         foreach (var instance in Resources.FindObjectsOfTypeAll<AppSettings>()) {
             instance.onChanged = null;
+            instance.isLoaded = false;
+            instance._watcher = null;
+            instance._isDelayedSaving = false;
         }
     }
 
@@ -217,12 +220,13 @@ public partial class AppSettings : ScriptableObject {
         if (onOrOff) {
             if (_watcher == null) {
                 Log.Info($"Watching {prefsFilePath} for changes.");
+
                 _watcher = new FileSystemWatcher();
                 _watcher.Path = prefsLocationPath;
                 _watcher.Filter = Path.GetFileName(prefsFilePath);
                 _watcher.NotifyFilter = NotifyFilters.LastWrite;
                 _watcher.EnableRaisingEvents = true;
-                _watcher.Changed += (_, _) => Load();
+                _watcher.Changed += (_, _) => Dispatcher.RunOnMainThread(_OnFileChanged);
                 _watcher.Deleted += (_, _) => Log.Warning($"{prefsFilePath} deleted");
             }
         }
@@ -233,6 +237,11 @@ public partial class AppSettings : ScriptableObject {
                 _watcher = null;
             }
         }
+    }
+
+    private void _OnFileChanged() {
+        Log.Info("Settings file changed.");
+        Load();
     }
 
     // Only serialize public fields and fields with the SerializeField attribute

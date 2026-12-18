@@ -8,7 +8,7 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace Blep {
 
-   [AutoStaticsCleanup]
+    [AutoStaticsCleanup]
     public partial class Singleton<T> : MonoBehaviour where T : Component {
 
         private static T _instance;
@@ -16,12 +16,16 @@ namespace Blep {
 
         public static T instance {
             get {
-                if (_instance == null) {
-                    lock(_lock) {
-                        _instance = _instance ?? _Find();
-                    }
-                }
+                Init();
                 return _instance;
+            }
+        }
+
+        public static void Init() {
+            if (_instance == null) {
+                lock(_lock) {
+                    _instance ??= _Find();
+                }
             }
         }
 
@@ -29,14 +33,14 @@ namespace Blep {
             // Check scene objects
             T foundInstance = FindAnyObjectByType<T>(FindObjectsInactive.Include);
 
-            // Check resources
-            if (foundInstance == null) {
-                var all = Resources.FindObjectsOfTypeAll(typeof(T));
-                var count = all.Count();
-                Debug.Assert(count <= 1, $"More than one {typeof(T)} in scene");
+            // // Check resources
+            // if (foundInstance == null) {
+            //     var all = Resources.FindObjectsOfTypeAll(typeof(T));
+            //     var count = all.Count();
+            //     Debug.Assert(count <= 1, $"More than one {typeof(T)} in scene");
 
-                foundInstance = (T) all.FirstOrDefault();
-            }
+            //     foundInstance = (T) all.FirstOrDefault();
+            // }
 
             // Make a new object
             if (foundInstance == null) {
